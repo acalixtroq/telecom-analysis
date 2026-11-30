@@ -1,32 +1,47 @@
-# Análisis de Comportamiento de Clientes - Connecta Tel
-
-## 🎯 Objetivo del Proyecto
-El objetivo principal de este proyecto es evaluar el comportamiento de los usuarios de la empresa de telecomunicaciones Connecta Tel en Latinoamérica, utilizando información registrada hasta el año 2024. A través de la exploración, limpieza y análisis de los datos, se busca construir un perfil estadístico de los clientes, detectar valores atípicos (*outliers*) y crear segmentos de usuarios. Estos hallazgos permitirán identificar patrones de consumo y proporcionar insights accionables para diseñar estrategias de retención y mejorar la oferta de planes.
-
-## 📂 Datasets Utilizados
-El análisis se fundamenta en la integración de tres fuentes de datos:
-* **`plans.csv`**: Información de los planes actuales (precio, minutos incluidos, GB incluidos, costo por excedentes).
-* **`users_latam.csv`**: Demografía y estado de los clientes (identificador, edad, ciudad, fecha de registro, plan contratado y fecha de abandono/churn).
-* **`usage.csv`**: Registro detallado del uso real de los servicios (tipo de interacción, fecha, duración de llamadas y volumen de mensajes).
-
-## 🛠️ Etapas del Análisis Realizadas
-1.  **Carga y Exploración Inicial:** Revisión de la estructura de los datos, tipos de variables y conteo de registros.
-2.  **Limpieza y Preprocesamiento:** Identificación y tratamiento de valores nulos (MAR), reemplazo de sentinels (como edades de `-999` o ciudades como `?`), y estandarización de fechas.
-3.  **Agrupación de Datos:** Creación de una tabla consolidada con métricas agregadas por usuario (total de llamadas, mensajes y minutos).
-4.  **Análisis Exploratorio Visual (EDA):** Uso de histogramas y diagramas de caja (*boxplots*) para estudiar las distribuciones de las variables clave e identificar *power users* u *outliers*.
-5.  **Segmentación de Clientes:** Clasificación de la base de usuarios mediante reglas lógicas en segmentos por Edad (Joven, Adulto, Adulto Mayor) y por Nivel de Uso (Bajo, Medio, Alto).
-6.  **Insights Ejecutivos:** Traducción de los hallazgos técnicos en recomendaciones comerciales para los *stakeholders*.
-
-## 🚀 Cómo Ejecutar el Notebook
-El análisis completo fue desarrollado en un entorno interactivo. Puedes visualizar y ejecutar el código directamente desde tu navegador sin necesidad de configuraciones locales utilizando Google Colab:
+# Análisis de Comportamiento, Segmentación y Retención de Clientes — ConnectaTel
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/acalixtroq/telecom-analysis/blob/main/S7_Version_Estudiante_Project_ConnectaTel.ipynb)
 
-*(También puedes revisar el código estático directamente en este repositorio [aquí](https://github.com/acalixtroq/telecom-analysis/blob/main/S7_Version_Estudiante_Project_ConnectaTel.ipynb)).*
+## 🎯 Contexto y Objetivo del Proyecto
+**ConnectaTel**, empresa de telecomunicaciones en Latinoamérica, buscaba comprender los patrones de consumo de su base de clientes (registrados hasta 2024) para optimizar su oferta comercial y diseñar estrategias de retención. 
 
-## ⚙️ Breve Guía de Reproducción
-Si deseas ejecutar este proyecto en un entorno local (Jupyter Notebook, VS Code, etc.), sigue estos pasos:
-1.  Clona este repositorio en tu máquina local.
-2.  Asegúrate de tener instalado Python 3 y las siguientes librerías esenciales utilizadas en el análisis: `pandas`, `numpy`, `matplotlib` y `seaborn`.
-3.  Verifica que las rutas de carga de los archivos CSV (ej. `pd.read_csv('/datasets/plans.csv')`) en las primeras celdas coincidan con la ubicación de los archivos en tu sistema.
-4.  Ejecuta las celdas del notebook de forma secuencial, desde el paso de importación de librerías hasta la extracción de insights ejecutivos.
+A partir de **4,000 perfiles de usuarios** y **40,000 registros de interacción** (llamadas y mensajes), se realizó un proceso integral de auditoría de calidad de datos, análisis exploratorio (EDA), detección de valores atípicos (*outliers*) y segmentación demográfica y conductual.
+
+---
+
+## 📂 Fuentes de Datos
+* **`plans.csv`**: Estructura tarifaria de los planes disponibles (`Básico` a $12/mes y `Premium` a $25/mes), incluyendo límites y costos por excedentes.
+* **`users_latam.csv`**: Datos demográficos de 4,000 clientes (edad, ciudad, fecha de registro, plan contratado y fecha de cancelación/*churn*).
+* **`usage.csv`**: Historial de 40,000 eventos de consumo (tipo de servicio `call`/`text`, fecha, duración de llamadas y longitud de mensajes).
+
+---
+
+## 🛠️ Metodología y Decisiones Técnicas
+1. **Limpieza y Calidad de Datos (`pandas`, `numpy`):**
+   * **Tratamiento de valores centinela:** Se identificaron edades inválidas (`-999`) que distorsionaban la media (bajándola a 33.7 años) y se imputaron con la **mediana (47 años)**. Asimismo, se estandarizaron 96 registros con `?` en `city` como valores nulos (`pd.NA`).
+   * **Validación temporal:** Se aislaron 40 registros (1%) con fechas futuras imposibles (`2026`) fuera del corte operativo de 2024.
+   * **Diagnóstico de nulos (MAR):** Se comprobó estadísticamente que los nulos en `duration` (55.2%) y `length` (44.7%) correspondían a un patrón *Missing At Random* (las llamadas no registran longitud de texto y viceversa), manteniendo los `NaN` para preservar la integridad de las distribuciones.
+2. **Ingeniería de Características y Agregación:** Consolidación de métricas de consumo individual (`cant_mensajes`, `cant_llamadas`, `cant_minutos_llamada`) y cruce relacional con los perfiles de usuario.
+3. **Detección de Outliers mediante IQR (`seaborn`, `matplotlib`):** Evaluación mediante *boxplots* y cálculo de límites superiores por Rango Intercuartílico. Se tomó la decisión de **conservar los valores atípicos** al confirmar que representan comportamientos reales de consumo intensivo (*power users*) y no errores de sistema.
+4. **Segmentación de Clientes:** Clasificación de usuarios por **Nivel de Uso** (`Bajo uso`, `Uso medio`, `Alto uso`) y **Grupo Etario** (`Joven`, `Adulto`, `Adulto Mayor`).
+
+---
+
+## 📊 Hallazgos Clave (Insights)
+* **Distribución de Planes:** El **64.9%** de los clientes contrata el plan *Básico*, mientras que el **35.1%** opta por el plan *Premium*.
+* **Perfil Demográfico Principal:** El segmento **Adulto (30–59 años)** constituye el núcleo de la cartera con más de **2,000 usuarios**, seguido por **Adulto Mayor (60+)** con más de **1,250 usuarios**. El segmento **Joven (<30 años)** es minoritario (<800 clientes).
+* **Comportamiento de Consumo:** Casi **3,000 clientes** se concentran en el segmento de **Uso medio** (entre 5 y 9 interacciones), con distribuciones asimétricas positivas (sesgadas a la derecha).
+* **Valor de los *Power Users*:** Se detectaron **109 usuarios atípicos** en duración de llamadas (superando el umbral IQR de 61.86 minutos y alcanzando hasta **155.69 minutos**). Estos consumos extremos se concentran en el **Plan Premium**, justificando económicamente la existencia de la tarifa superior.
+
+---
+
+## 💡 Recomendaciones de Negocio
+1. **Retención en el Core del Negocio:** Enfocar las campañas de fidelización en el segmento **Adulto de Uso Medio**, que sostiene el volumen principal de ingresos recurrentes.
+2. **Programas VIP para *Power Users*:** Diseñar beneficios exclusivos o paquetes adicionales (*add-ons*) de minutos para los usuarios intensivos del plan *Premium* con el fin de blindar su permanencia.
+3. **Captación del Segmento Joven:** Crear planes de entrada con mayor énfasis en mensajería y datos móviles dirigidos a menores de 30 años para corregir la baja penetración en ese grupo.
+
+---
+
+## 🚀 Cómo Revisar y Ejecutar el Proyecto
+* **Ejecución directa en la nube:** Haz clic en el botón **Open in Colab** en la parte superior de este documento.
+* **Ejecución local:** Clona este repositorio, instala `pandas`, `numpy`, `matplotlib` y `seaborn`, y ejecuta secuencialmente el archivo [`S7_Version_Estudiante_Project_ConnectaTel.ipynb`](./S7_Version_Estudiante_Project_ConnectaTel.ipynb).
