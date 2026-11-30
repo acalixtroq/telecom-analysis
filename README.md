@@ -1,6 +1,6 @@
 # Análisis de Comportamiento, Segmentación y Retención de Clientes — ConnectaTel
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/acalixtroq/telecom-analysis/blob/main/S7_Version_Estudiante_Project_ConnectaTel.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/acalixtroq/telecom-analysis/blob/main/connectatel_customer_analysis.ipynb)
 
 ## 🎯 Contexto y Objetivo del Proyecto
 **ConnectaTel**, empresa de telecomunicaciones en Latinoamérica, buscaba comprender los patrones de consumo de su base de clientes (registrados hasta 2024) para optimizar su oferta comercial y diseñar estrategias de retención. 
@@ -44,4 +44,4 @@ A partir de **4,000 perfiles de usuarios** y **40,000 registros de interacción*
 
 ## 🚀 Cómo Revisar y Ejecutar el Proyecto
 * **Ejecución directa en la nube:** Haz clic en el botón **Open in Colab** en la parte superior de este documento.
-* **Ejecución local:** Clona este repositorio, instala `pandas`, `numpy`, `matplotlib` y `seaborn`, y ejecuta secuencialmente el archivo [`S7_Version_Estudiante_Project_ConnectaTel.ipynb`](./S7_Version_Estudiante_Project_ConnectaTel.ipynb).
+* **Ejecución local:** Clona este repositorio, instala `pandas`, `numpy`, `matplotlib` y `seaborn`, y ejecuta secuencialmente el archivo [`connectatel_customer_analysis.ipynb`](./connectatel_customer_analysis.ipynb).
